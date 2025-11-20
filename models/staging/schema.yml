@@ -1,0 +1,49 @@
+version: 2
+
+models:
+  - name: stg_customers
+    description: This is a view of cleaned customers data in CRM
+    columns:
+      - name: customer_id
+        tests:
+          - unique
+          - not_null
+
+  - name: stg_orders
+    description: This is a view of cleaned orders data in CRM
+    columns:
+      - name: order_id
+        tests:
+          - not_null
+          - unique
+
+      - name: status
+        tests:
+          - accepted_values:
+              values: ['placed', 'returned', 'completed', 'return_pending', 'shipped']
+
+      - name: user_id 
+        description: This is user_id ~ customer_id 
+        tests:
+          - relationships:
+              to: ref('stg_customers')
+              field: customer_id
+
+  - name: stg_payments
+    description: This is a view of cleaned payments data in CRM
+    columns:
+      - name: payment_id
+        description: This is a identified number of each payments
+        tests:
+          - unique
+          - not_null
+      - name: payment_method
+        decriptions: This is a payment methods for for each orders
+        tests:
+          - accepted_values:
+              values: ['credit_card', 'gift_card', 'bank_transfer', 'coupon']
+      - name: order_id
+        tests:
+          - relationships:
+              to: ref('stg_orders')
+              field: order_id

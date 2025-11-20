@@ -1,0 +1,48 @@
+version: 2
+
+sources: 
+  - name: landing
+    database: jaffle_shop
+    schema: staging
+    description: This is a primary source of datawerehouse
+    
+    tables:
+      - name: cust
+        identifier: raw_customers
+        description: The customer tables from OMS
+        tests:
+          # - dbt_expectatitons.expect_table_row_count_to_be_between:
+          #     min_value: 30
+          - dbt_expectations.expect_table_column_count_to_be_between:
+              min_value: 1
+              max_value: 3
+        columns:
+          - name: id
+            tests:
+              - dbt_expectations.expect_column_values_to_be_unique:
+                  row_condition: "id is not null" 
+              - dbt_expectations.expect_column_values_to_be_of_type:
+                  column_type: char
+        
+      - name: ordr
+        identifier: raw_orders
+        description: source for order table
+        tests:
+          - dbt_expectations.expect_table_column_count_to_equal:
+              value: 4
+        columns:
+          - name: id
+            tests:
+              - dbt_expectations.expect_column_values_to_be_unique:
+                  row_condition: 'id is not null'
+              - dbt_expectations.expect_column_values_to_be_of_type:
+                  column_type: char
+          - name: order_date
+            tests:
+              - dbt_expectations.expect_column_values_to_be_of_type:
+                  column_type: date
+      
+      - name: pm
+        identifier: raw_payments
+        description: payment tables
+
